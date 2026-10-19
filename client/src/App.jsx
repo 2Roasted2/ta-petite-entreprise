@@ -10,10 +10,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <div className="barre-info">
-        <p>Nouvelle Collection Performance • Livraison offerte 24/48h</p>
-      </div>
-
       <header className="entete">
         <div className="entete-contenu">
           <img className="logo" src={logo} alt="abibas" />
@@ -51,13 +47,6 @@ export default function App() {
           <PageGerant />
         )}
       </main>
-
-      <footer className="pied">
-        <div className="pied-contenu">
-          <span>Retours gratuits sous 30 jours · Paiement sécurisé</span>
-          <span className="mentions">© 2026 abibas. Projet étudiant — données de démonstration.</span>
-        </div>
-      </footer>
     </div>
   );
 }
