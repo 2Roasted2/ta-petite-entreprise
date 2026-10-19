@@ -18,15 +18,6 @@ function Trait({ taille = 24, epaisseur = 1.75, children }) {
   );
 }
 
-export function Logo() {
-  return (
-    <svg viewBox="0 0 40 40" width="36" height="36" role="img" aria-label="abibas">
-      <path d="M20 4 A16 16 0 1 0 36 20 L20 20 Z" fill="currentColor" />
-      <circle cx="30" cy="10" r="5" fill="currentColor" />
-    </svg>
-  );
-}
-
 // Icône affichée à la place de l'image quand un produit n'en a pas
 export function IconeCategorie({ categorie, taille = 96, epaisseur = 0.9 }) {
   const props = { taille, epaisseur };

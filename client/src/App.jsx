@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import PageClient from './pages/PageClient.jsx';
 import PageGerant from './pages/PageGerant.jsx';
-import { IconePanier, Logo } from './components/Icones.jsx';
+import { IconePanier } from './components/Icones.jsx';
+import logo from './assets/logo-abibas.png';
 
 export default function App() {
   const [page, setPage] = useState('client');
@@ -15,10 +16,7 @@ export default function App() {
 
       <header className="entete">
         <div className="entete-contenu">
-          <div className="marque">
-            <Logo />
-            <span>abibas</span>
-          </div>
+          <img className="logo" src={logo} alt="abibas" />
 
           <nav className="vues" aria-label="Changer de vue">
             <button

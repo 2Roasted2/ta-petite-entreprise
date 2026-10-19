@@ -109,22 +109,10 @@ main {
   gap: 12px;
 }
 
-.marque {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.marque svg {
+.logo {
   display: block;
-}
-
-.marque span {
-  font-family: var(--police-titre);
-  font-weight: 600;
-  font-size: 28px;
-  line-height: 1;
-  text-transform: uppercase;
+  height: 48px;
+  width: auto;
 }
 
 .vues {
