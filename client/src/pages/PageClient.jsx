@@ -3,6 +3,7 @@ import { getProduits } from '../api.js';
 import { CATEGORIES } from '../produits.js';
 import CarteProduit from '../components/CarteProduit.jsx';
 import { IconeCheck } from '../components/Icones.jsx';
+import titreVisuel from '../assets/titre-sport-pour-tous.jpg';
 
 const FILTRES = ['Tous', ...CATEGORIES];
 
@@ -33,8 +34,8 @@ export default function PageClient({ onAjouterPanier, onVoirReduction }) {
           <span className="point-vert" aria-hidden="true" />
           Livraison en 24/48 ans • Satisfait ou… tant pis
         </span>
-        <h1 id="hero-titre" className="titre-chrome">
-          <span>Sport pour tous</span>
+        <h1 id="hero-titre" className="titre-visuel">
+          <img src={titreVisuel} alt="Sport pour tous" width="2000" height="479" />
         </h1>
         <p>Des pièces techniques pensées pour l'effort : respirantes, légères, prêtes pour chaque séance.</p>
         <div className="hero-actions">
