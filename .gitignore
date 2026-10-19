@@ -1,0 +1,20 @@
+# Dépendances
+node_modules/
+
+# Secrets — ne JAMAIS commit
+.env
+.env.local
+.env.*.local
+
+# Build
+dist/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
