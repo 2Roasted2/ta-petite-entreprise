@@ -131,6 +131,21 @@ main {
   color: var(--blanc);
 }
 
+/* Sur téléphone : boutons plus serrés pour que logo, vues et panier tiennent sur une ligne */
+@media (max-width: 480px) {
+  .entete-contenu {
+    gap: 8px;
+  }
+
+  .vues button {
+    padding: 0 10px;
+  }
+
+  .logo {
+    height: 40px;
+  }
+}
+
 .panier {
   position: relative;
   width: 40px;
@@ -230,14 +245,47 @@ main {
 
 /* ---------- Hero ---------- */
 
+/* Fond "chrome noir" : dégradé métallique + un reflet qui passe en boucle */
 .hero {
-  background: var(--encre);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 25% 0%, #4a4a4e 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 100%, #2c2c30 0%, transparent 70%),
+    linear-gradient(160deg, #1c1c1f 0%, #050505 45%, #18181b 70%, #000 100%);
   color: var(--blanc);
   padding: clamp(48px, 7vw, 96px) var(--marge);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 24px;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: -50% auto -50% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  transform: rotate(12deg);
+  animation: reflet-fond 7s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes reflet-fond {
+  0%,
+  20% {
+    left: -60%;
+  }
+  80%,
+  100% {
+    left: 130%;
+  }
 }
 
 .hero-badge {
@@ -257,20 +305,121 @@ main {
   height: 8px;
   border-radius: 9999px;
   background: var(--vert-vif);
+  animation: clignote 1.2s steps(2, start) infinite;
 }
 
-.hero h1 {
-  max-width: 980px;
+@keyframes clignote {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* Titre en chrome 3D :
+   - le texte est rempli par un dégradé métallique (background-clip: text)
+   - une 2e couche claire glisse dessus pour l'effet "qui brille"
+   - les drop-shadow empilés créent l'épaisseur (chacun décale le précédent d'1px) */
+.titre-chrome {
   font-family: var(--police-titre);
-  font-weight: 500;
-  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 600;
+  font-size: clamp(56px, 12vw, 168px);
   line-height: 0.9;
   text-transform: uppercase;
+  letter-spacing: 0.01em;
+  color: transparent;
+  filter: drop-shadow(1px 1px 0 #77777d) drop-shadow(1px 1px 0 #5c5c62) drop-shadow(1px 1px 0 #46464b)
+    drop-shadow(1px 1px 0 #333337) drop-shadow(1px 1px 0 #222225) drop-shadow(1px 1px 0 #151517)
+    drop-shadow(0 14px 18px rgba(0, 0, 0, 0.9));
+  transform: perspective(700px) rotateX(14deg);
+  transform-origin: left bottom;
+  cursor: default;
+  user-select: none;
+}
+
+/* Le dégradé est sur le <span> : avec box-decoration-break, chaque ligne a son propre chrome */
+.titre-chrome span {
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%),
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #d9d9de 22%,
+      #7c7c84 46%,
+      #1f1f23 50%,
+      #9a9aa2 56%,
+      #f4f4f6 78%,
+      #8d8d94 100%
+    );
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: reflet-titre 4s ease-in-out infinite;
+}
+
+@keyframes reflet-titre {
+  0% {
+    background-position: 160% 0, 0 0;
+  }
+  60%,
+  100% {
+    background-position: -60% 0, 0 0;
+  }
+}
+
+/* Easter egg Konami : le chrome passe en or */
+.mode-legende .titre-chrome span {
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.95) 50%, transparent 60%),
+    linear-gradient(180deg, #fff6d5 0%, #f2c94c 25%, #a87414 47%, #4a2f00 50%, #c9952a 57%, #ffe9a3 80%, #b3801c 100%);
 }
 
 .hero p {
   max-width: 560px;
   color: var(--gris-sombre);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Le bouton "réduction" : trop beau pour être vrai */
+.bouton-promo {
+  background: var(--blanc);
+  color: var(--encre);
+  border: 2px dashed var(--encre);
+  outline: 2px solid var(--blanc);
+  animation: secousse 2.5s ease-in-out infinite;
+}
+
+@keyframes secousse {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(-4deg);
+  }
+  92% {
+    transform: rotate(4deg);
+  }
+  95% {
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero::after,
+  .point-vert,
+  .titre-chrome span,
+  .bouton-promo,
+  .logo-bouton.tourne {
+    animation: none;
+  }
 }
 
 /* ---------- Sections ---------- */
@@ -751,4 +900,130 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+/* ---------- Easter eggs ---------- */
+
+.logo-bouton {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+}
+
+.logo.tourne {
+  animation: tour-logo 0.9s cubic-bezier(0.5, -0.4, 0.4, 1.4);
+}
+
+@keyframes tour-logo {
+  to {
+    transform: rotate(720deg) scale(0.9);
+  }
+}
+
+.toast-zone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.toast {
+  max-width: 480px;
+  padding: 12px 24px;
+  border-radius: var(--pilule);
+  background: var(--encre);
+  color: var(--blanc);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  animation: toast-entree 200ms ease-out;
+}
+
+@keyframes toast-entree {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---------- Page réduction ---------- */
+
+.reduction {
+  max-width: 820px;
+  gap: 24px;
+}
+
+.reduction-titre {
+  font-family: var(--police-titre);
+  font-weight: 600;
+  font-size: clamp(40px, 7vw, 80px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.reduction-sous-titre {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.avertissement {
+  background: var(--encre);
+  color: var(--blanc);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.avertissement h2 {
+  font-size: 24px;
+}
+
+.avertissement ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #d4d4d6;
+}
+
+.avertissement strong {
+  color: var(--blanc);
+}
+
+.faux-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 24px;
+  border: 2px dashed var(--encre);
+}
+
+.code {
+  font-family: var(--police-titre);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.compte-rebours {
+  font-weight: 500;
+}
+
+.compte-rebours strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.bouton-gris-fonce {
+  background: var(--gris-clair);
+  color: var(--encre);
 }

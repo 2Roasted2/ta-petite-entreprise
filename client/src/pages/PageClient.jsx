@@ -6,7 +6,7 @@ import { IconeCheck } from '../components/Icones.jsx';
 
 const FILTRES = ['Tous', ...CATEGORIES];
 
-export default function PageClient({ onAjouterPanier }) {
+export default function PageClient({ onAjouterPanier, onVoirReduction }) {
   const [produits, setProduits] = useState([]);
   const [filtre, setFiltre] = useState('Tous');
   const [message, setMessage] = useState('');
@@ -31,13 +31,20 @@ export default function PageClient({ onAjouterPanier }) {
       <section className="hero" aria-labelledby="hero-titre">
         <span className="hero-badge">
           <span className="point-vert" aria-hidden="true" />
-          Nouvelle Collection Performance • Livraison 24/48h
+          Livraison en 24/48 ans • Satisfait ou… tant pis
         </span>
-        <h1 id="hero-titre">Va plus loin que la ligne d'arrivée</h1>
+        <h1 id="hero-titre" className="titre-chrome">
+          <span>Sport pour tous</span>
+        </h1>
         <p>Des pièces techniques pensées pour l'effort : respirantes, légères, prêtes pour chaque séance.</p>
-        <a href="#catalogue" className="bouton bouton-blanc">
-          Voir la Collection
-        </a>
+        <div className="hero-actions">
+          <a href="#catalogue" className="bouton bouton-blanc">
+            Voir la Collection
+          </a>
+          <button type="button" className="bouton bouton-promo" onClick={onVoirReduction}>
+            -90% : clique ici !
+          </button>
+        </div>
       </section>
 
       <section id="catalogue" className="section" aria-labelledby="catalogue-titre">
