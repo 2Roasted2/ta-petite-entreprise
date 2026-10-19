@@ -1,17 +1,21 @@
 import { useEffect, useState } from 'react';
-import { getPlats, ajouterPlat, modifierPlat, supprimerPlat } from '../api.js';
-import CartePlat from '../components/CartePlat.jsx';
+import { getProduits, ajouterProduit, modifierProduit, supprimerProduit } from '../api.js';
+import { CATEGORIES } from '../produits.js';
+import LigneInventaire from '../components/LigneInventaire.jsx';
+import { IconeAlerte, IconeCheck, IconePlus } from '../components/Icones.jsx';
 
-const FORMULAIRE_VIDE = { nom: '', prix: '', categorie: '', image_url: '' };
+const FORMULAIRE_VIDE = { nom: '', categorie: 'Tops', prix: '', description: '', image_url: '' };
 
 export default function PageGerant() {
-  const [plats, setPlats] = useState([]);
+  const [produits, setProduits] = useState([]);
   const [form, setForm] = useState(FORMULAIRE_VIDE);
   const [erreur, setErreur] = useState('');
+  const [message, setMessage] = useState('');
+  const [dernierSupprime, setDernierSupprime] = useState(null);
 
   function charger() {
-    getPlats()
-      .then(setPlats)
+    getProduits()
+      .then(setProduits)
       .catch((e) => setErreur(e.message));
   }
 
@@ -20,83 +24,200 @@ export default function PageGerant() {
   // Met à jour un seul champ du formulaire, en gardant les autres
   function changer(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setErreur('');
+    setMessage('');
   }
 
   async function ajouter(e) {
     e.preventDefault();
-    setErreur('');
     try {
-      await ajouterPlat({ ...form, prix: Number(form.prix), dispo: true });
+      // On envoie le formulaire tel quel : c'est le serveur qui valide (400 si invalide)
+      const prix = form.prix === '' ? NaN : Number(form.prix.replace(',', '.'));
+      const nouveau = await ajouterProduit({
+        nom: form.nom.trim(),
+        categorie: form.categorie,
+        prix,
+        description: form.description.trim() || null,
+        image_url: form.image_url.trim() || null,
+        dispo: true,
+      });
       setForm(FORMULAIRE_VIDE);
+      setMessage(`« ${nouveau.nom} » est en ligne dans la Vue Client.`);
       charger();
     } catch (err) {
       setErreur(err.message);
     }
   }
 
-  async function basculerDispo(plat) {
+  async function basculerDispo(produit) {
     try {
-      await modifierPlat(plat.id, { dispo: !plat.dispo });
+      await modifierProduit(produit.id, { dispo: !produit.dispo });
       charger();
     } catch (err) {
       setErreur(err.message);
     }
   }
 
-  async function supprimer(plat) {
-    if (!confirm(`Supprimer "${plat.nom}" ?`)) return;
+  async function supprimer(produit) {
     try {
-      await supprimerPlat(plat.id);
+      await supprimerProduit(produit.id);
+      setDernierSupprime(produit);
       charger();
     } catch (err) {
       setErreur(err.message);
     }
   }
+
+  // "Annuler" : on recrée le produit supprimé (il aura un nouvel id)
+  async function annulerSuppression() {
+    const { nom, prix, categorie, description, image_url, dispo } = dernierSupprime;
+    try {
+      await ajouterProduit({ nom, prix: Number(prix), categorie, description, image_url, dispo });
+      setDernierSupprime(null);
+      charger();
+    } catch (err) {
+      setErreur(err.message);
+    }
+  }
+
+  const nbDispo = produits.filter((p) => p.dispo).length;
 
   return (
-    <section>
-      <h2>Espace gérant</h2>
+    <section className="section manager" aria-labelledby="manager-titre">
+      <div className="section-entete">
+        <div>
+          <p className="texte-doux">Back-office</p>
+          <h1 id="manager-titre">Gestion du Stock</h1>
+        </div>
+        <dl className="stats">
+          <div>
+            <dt>Articles</dt>
+            <dd>{produits.length}</dd>
+          </div>
+          <div>
+            <dt>Disponibles</dt>
+            <dd className="vert">{nbDispo}</dd>
+          </div>
+          <div>
+            <dt>En rupture</dt>
+            <dd>{produits.length - nbDispo}</dd>
+          </div>
+        </dl>
+      </div>
 
-      <form className="formulaire" onSubmit={ajouter}>
-        <input name="nom" placeholder="Nom du plat" value={form.nom} onChange={changer} />
-        <input
-          name="prix"
-          type="number"
-          step="0.01"
-          placeholder="Prix (€)"
-          value={form.prix}
-          onChange={changer}
-        />
-        <input
-          name="categorie"
-          placeholder="Catégorie (burger, dessert…)"
-          value={form.categorie}
-          onChange={changer}
-        />
-        <input
-          name="image_url"
-          placeholder="URL de l'image"
-          value={form.image_url}
-          onChange={changer}
-        />
-        <button type="submit">Ajouter</button>
-      </form>
+      <div className="manager-colonnes">
+        <form className="formulaire" onSubmit={ajouter} aria-labelledby="form-titre">
+          <h2 id="form-titre">Ajouter un vêtement</h2>
 
-      {erreur && <p className="erreur">{erreur}</p>}
+          <div className="champ">
+            <label htmlFor="f-nom">Nom du produit</label>
+            <input
+              id="f-nom"
+              name="nom"
+              placeholder="Ex. Short Running 2-en-1"
+              value={form.nom}
+              onChange={changer}
+            />
+          </div>
 
-      <div className="grille">
-        {plats.map((plat) => (
-          <CartePlat key={plat.id} plat={plat}>
-            <div className="actions">
-              <button onClick={() => basculerDispo(plat)}>
-                {plat.dispo ? 'Rendre indispo' : 'Rendre dispo'}
-              </button>
-              <button className="danger" onClick={() => supprimer(plat)}>
-                Supprimer
+          <div className="champs-ligne">
+            <div className="champ">
+              <label htmlFor="f-categorie">Catégorie</label>
+              <select id="f-categorie" name="categorie" value={form.categorie} onChange={changer}>
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="champ">
+              <label htmlFor="f-prix">Prix (€)</label>
+              <input
+                id="f-prix"
+                name="prix"
+                inputMode="decimal"
+                placeholder="49,95"
+                value={form.prix}
+                onChange={changer}
+              />
+            </div>
+          </div>
+
+          <div className="champ">
+            <label htmlFor="f-description">Description</label>
+            <textarea
+              id="f-description"
+              name="description"
+              rows="3"
+              placeholder="Matière, coupe, usage…"
+              value={form.description}
+              onChange={changer}
+            />
+          </div>
+
+          <div className="champ">
+            <label htmlFor="f-image">
+              URL de l'image <span className="texte-doux">(optionnel)</span>
+            </label>
+            <input
+              id="f-image"
+              name="image_url"
+              type="url"
+              placeholder="https://…/visuel-produit.jpg"
+              value={form.image_url}
+              onChange={changer}
+            />
+          </div>
+
+          {erreur && (
+            <p className="erreur" role="alert">
+              <IconeAlerte /> {erreur}
+            </p>
+          )}
+          {message && (
+            <p className="succes" role="status">
+              <IconeCheck taille={18} /> {message}
+            </p>
+          )}
+
+          <button type="submit" className="bouton bouton-noir">
+            <IconePlus /> Ajouter au Catalogue
+          </button>
+        </form>
+
+        <div className="inventaire">
+          <div className="inventaire-entete">
+            <h2>Inventaire</h2>
+            <p className="texte-doux">Les changements s'appliquent immédiatement à la boutique.</p>
+          </div>
+
+          {dernierSupprime && (
+            <div className="bandeau" role="status">
+              <span>« {dernierSupprime.nom} » a été retiré du catalogue.</span>
+              <button type="button" className="bouton-petit" onClick={annulerSuppression}>
+                Annuler
               </button>
             </div>
-          </CartePlat>
-        ))}
+          )}
+
+          {produits.length === 0 && (
+            <p className="texte-doux inventaire-vide">
+              Le catalogue est vide. Ajoutez un premier article avec le formulaire.
+            </p>
+          )}
+
+          <ul className="lignes">
+            {produits.map((produit) => (
+              <LigneInventaire
+                key={produit.id}
+                produit={produit}
+                onBasculer={basculerDispo}
+                onSupprimer={supprimer}
+              />
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

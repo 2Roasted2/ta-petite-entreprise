@@ -1,4 +1,4 @@
-# 🍔 Food Truck — Ta petite entreprise
+# abibas — Boutique & Gestion du Stock
 
 ```
 🪑 React (client/)  ──▶  🍳 Express (server/)  ──▶  🧊 Supabase
@@ -11,7 +11,7 @@ Le front appelle **uniquement** l'API Express. Seul le serveur connaît la clé 
 1. Ouvre ton projet Supabase → **SQL Editor**
 2. Colle le contenu de [`supabase.sql`](supabase.sql) → **Run**
 
-Ça crée la table `plats` (6 colonnes, dont le booléen `dispo`) avec 11 plats de départ.
+Ça crée la table `produits` (nom, prix, categorie, description, image_url, et le booléen `dispo`) avec 10 articles de départ.
 
 ## 2. Lancer l'API
 
@@ -24,12 +24,12 @@ npm run dev
 
 L'API tourne sur http://localhost:3000.
 
-| Route              | Rôle      | Code attendu                       |
-| ------------------ | --------- | ---------------------------------- |
-| `GET /plats`       | lister    | 200                                |
-| `POST /plats`      | ajouter   | 201, ou 400 si nom vide / prix < 0 |
-| `PUT /plats/:id`   | modifier  | 200, 400, ou 404                   |
-| `DELETE /plats/:id`| supprimer | 204, ou 404                        |
+| Route                  | Rôle      | Code attendu                       |
+| ---------------------- | --------- | ---------------------------------- |
+| `GET /produits`        | lister    | 200                                |
+| `POST /produits`       | ajouter   | 201, ou 400 si nom vide / prix < 0 |
+| `PUT /produits/:id`    | modifier  | 200, 400, ou 404                   |
+| `DELETE /produits/:id` | supprimer | 204, ou 404                        |
 
 ## 3. Lancer le front
 
@@ -43,18 +43,19 @@ npm run dev
 
 Ouvre http://localhost:5173.
 
-- **👀 La carte** : liste des plats en cartes, les indisponibles en grisé
-- **🍳 Gérant** : formulaire d'ajout, bouton dispo / pas dispo, bouton supprimer
+- **Vue Client** : le catalogue en cartes (flex), filtre par catégorie, les articles en rupture en grisé, panier
+- **Vue Manager** : statistiques du stock, formulaire d'ajout, interrupteur dispo / pas dispo, suppression avec « Annuler »
 
 ## Structure
 
 ```
 server/
-  index.js        les 4 routes + validation
-  supabase.js     connexion Supabase (lit le .env)
+  index.js              les 4 routes + validation
+  supabase.js           connexion Supabase (lit le .env)
 client/src/
-  api.js          tous les appels à l'API Express
-  App.jsx         navigation entre les 2 pages
-  pages/          PageClient, PageGerant
-  components/     CartePlat
+  api.js                tous les appels à l'API Express
+  produits.js           catégories, tailles, format du prix
+  App.jsx               en-tête, changement de vue, panier
+  pages/                PageClient, PageGerant
+  components/           CarteProduit, LigneInventaire, VisuelProduit, Icones
 ```

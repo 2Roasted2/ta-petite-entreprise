@@ -8,46 +8,54 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
+const CATEGORIES = ['Tops', 'Leggings', 'Outerwear', 'Accessoires'];
+
 // Vérifie le corps d'une requête POST / PUT.
 // partiel = true pour un PUT : on ne vérifie que les champs envoyés.
-function valider(plat, partiel = false) {
-  if (!partiel || plat.nom !== undefined) {
-    if (typeof plat.nom !== 'string' || plat.nom.trim() === '') {
-      return 'Le nom est obligatoire';
+function valider(produit, partiel = false) {
+  if (!partiel || produit.nom !== undefined) {
+    if (typeof produit.nom !== 'string' || produit.nom.trim() === '') {
+      return 'Indiquez le nom du produit.';
     }
   }
-  if (!partiel || plat.prix !== undefined) {
-    if (typeof plat.prix !== 'number' || Number.isNaN(plat.prix) || plat.prix < 0) {
-      return 'Le prix doit être un nombre positif';
+  if (!partiel || produit.prix !== undefined) {
+    if (typeof produit.prix !== 'number' || Number.isNaN(produit.prix) || produit.prix < 0) {
+      return 'Indiquez un prix valide en euros.';
     }
   }
-  if (plat.dispo !== undefined && typeof plat.dispo !== 'boolean') {
-    return 'dispo doit être true ou false';
+  if (produit.categorie !== undefined && !CATEGORIES.includes(produit.categorie)) {
+    return 'Catégorie inconnue.';
+  }
+  if (produit.dispo !== undefined && typeof produit.dispo !== 'boolean') {
+    return 'dispo doit être true ou false.';
   }
   return null;
 }
 
 // On ne garde que les colonnes de la table (évite d'envoyer n'importe quoi à Supabase)
-function nettoyer({ nom, prix, categorie, image_url, dispo }) {
-  const plat = { nom, prix, categorie, image_url, dispo };
-  Object.keys(plat).forEach((cle) => plat[cle] === undefined && delete plat[cle]);
-  return plat;
+function nettoyer({ nom, prix, categorie, description, image_url, dispo }) {
+  const produit = { nom, prix, categorie, description, image_url, dispo };
+  Object.keys(produit).forEach((cle) => produit[cle] === undefined && delete produit[cle]);
+  return produit;
 }
 
-// GET /plats — lister
-app.get('/plats', async (req, res) => {
-  const { data, error } = await supabase.from('plats').select('*').order('id');
+// GET /produits — lister (les plus récents en premier)
+app.get('/produits', async (req, res) => {
+  const { data, error } = await supabase
+    .from('produits')
+    .select('*')
+    .order('id', { ascending: false });
   if (error) return res.status(500).json({ error: error.message });
   res.status(200).json(data);
 });
 
-// POST /plats — ajouter
-app.post('/plats', async (req, res) => {
+// POST /produits — ajouter
+app.post('/produits', async (req, res) => {
   const erreur = valider(req.body);
   if (erreur) return res.status(400).json({ error: erreur });
 
   const { data, error } = await supabase
-    .from('plats')
+    .from('produits')
     .insert(nettoyer(req.body))
     .select()
     .single();
@@ -55,33 +63,33 @@ app.post('/plats', async (req, res) => {
   res.status(201).json(data);
 });
 
-// PUT /plats/:id — modifier
-app.put('/plats/:id', async (req, res) => {
+// PUT /produits/:id — modifier
+app.put('/produits/:id', async (req, res) => {
   const erreur = valider(req.body, true);
   if (erreur) return res.status(400).json({ error: erreur });
 
   const { data, error } = await supabase
-    .from('plats')
+    .from('produits')
     .update(nettoyer(req.body))
     .eq('id', req.params.id)
     .select();
   if (error) return res.status(500).json({ error: error.message });
-  if (data.length === 0) return res.status(404).json({ error: 'Plat introuvable' });
+  if (data.length === 0) return res.status(404).json({ error: 'Produit introuvable' });
   res.status(200).json(data[0]);
 });
 
-// DELETE /plats/:id — supprimer
-app.delete('/plats/:id', async (req, res) => {
+// DELETE /produits/:id — supprimer
+app.delete('/produits/:id', async (req, res) => {
   const { data, error } = await supabase
-    .from('plats')
+    .from('produits')
     .delete()
     .eq('id', req.params.id)
     .select();
   if (error) return res.status(500).json({ error: error.message });
-  if (data.length === 0) return res.status(404).json({ error: 'Plat introuvable' });
+  if (data.length === 0) return res.status(404).json({ error: 'Produit introuvable' });
   res.status(204).end();
 });
 
 app.listen(PORT, () => {
-  console.log(`🍳 API food truck sur http://localhost:${PORT}`);
+  console.log(`🛍️  API abibas sur http://localhost:${PORT}`);
 });

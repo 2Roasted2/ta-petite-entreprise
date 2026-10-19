@@ -13,12 +13,12 @@ async function requete(chemin, options = {}) {
   return data;
 }
 
-export const getPlats = () => requete('/plats');
+export const getProduits = () => requete('/produits');
 
-export const ajouterPlat = (plat) =>
-  requete('/plats', { method: 'POST', body: JSON.stringify(plat) });
+export const ajouterProduit = (produit) =>
+  requete('/produits', { method: 'POST', body: JSON.stringify(produit) });
 
-export const modifierPlat = (id, champs) =>
-  requete(`/plats/${id}`, { method: 'PUT', body: JSON.stringify(champs) });
+export const modifierProduit = (id, champs) =>
+  requete(`/produits/${id}`, { method: 'PUT', body: JSON.stringify(champs) });
 
-export const supprimerPlat = (id) => requete(`/plats/${id}`, { method: 'DELETE' });
+export const supprimerProduit = (id) => requete(`/produits/${id}`, { method: 'DELETE' });
