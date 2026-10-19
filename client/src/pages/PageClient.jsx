@@ -12,11 +12,13 @@ export default function PageClient({ onAjouterPanier, onVoirReduction }) {
   const [filtre, setFiltre] = useState('Tous');
   const [message, setMessage] = useState('');
   const [erreur, setErreur] = useState('');
+  const [chargement, setChargement] = useState(true);
 
   useEffect(() => {
     getProduits()
       .then(setProduits)
-      .catch((e) => setErreur(e.message));
+      .catch((e) => setErreur(e.message))
+      .finally(() => setChargement(false));
   }, []);
 
   const affiches = filtre === 'Tous' ? produits : produits.filter((p) => p.categorie === filtre);
@@ -53,7 +55,11 @@ export default function PageClient({ onAjouterPanier, onVoirReduction }) {
           <div>
             <h2 id="catalogue-titre">Le Catalogue</h2>
             <p className="texte-doux">
-              {produits.length} articles · {nbDispo} disponibles
+              {chargement
+                ? 'Chargement…'
+                : erreur
+                  ? 'Catalogue indisponible'
+                  : `${produits.length} articles · ${nbDispo} disponibles`}
             </p>
           </div>
           <div className="filtres" role="group" aria-label="Filtrer par catégorie">
@@ -73,7 +79,7 @@ export default function PageClient({ onAjouterPanier, onVoirReduction }) {
 
         {erreur && <p className="erreur">{erreur}</p>}
 
-        {!erreur && affiches.length === 0 && (
+        {!chargement && !erreur && affiches.length === 0 && (
           <div className="vide">
             <p>Aucun article dans cette catégorie</p>
             <p className="texte-doux">Ajoutez-en un depuis la Vue Manager.</p>

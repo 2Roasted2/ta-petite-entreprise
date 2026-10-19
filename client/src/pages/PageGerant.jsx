@@ -12,11 +12,20 @@ export default function PageGerant() {
   const [erreur, setErreur] = useState('');
   const [message, setMessage] = useState('');
   const [dernierSupprime, setDernierSupprime] = useState(null);
+  const [chargement, setChargement] = useState(true);
+  const [horsLigne, setHorsLigne] = useState(false); // la liste n'a pas pu être chargée
 
   function charger() {
     getProduits()
-      .then(setProduits)
-      .catch((e) => setErreur(e.message));
+      .then((liste) => {
+        setProduits(liste);
+        setHorsLigne(false);
+      })
+      .catch((e) => {
+        setErreur(e.message);
+        setHorsLigne(true);
+      })
+      .finally(() => setChargement(false));
   }
 
   useEffect(charger, []);
@@ -52,6 +61,7 @@ export default function PageGerant() {
   async function basculerDispo(produit) {
     try {
       await modifierProduit(produit.id, { dispo: !produit.dispo });
+      setErreur('');
       charger();
     } catch (err) {
       setErreur(err.message);
@@ -62,6 +72,7 @@ export default function PageGerant() {
     try {
       await supprimerProduit(produit.id);
       setDernierSupprime(produit);
+      setErreur('');
       charger();
     } catch (err) {
       setErreur(err.message);
@@ -81,6 +92,8 @@ export default function PageGerant() {
   }
 
   const nbDispo = produits.filter((p) => p.dispo).length;
+  // pendant le chargement ou si l'API ne répond pas, on n'affiche pas de faux zéros
+  const stat = (valeur) => (chargement ? '…' : horsLigne ? '–' : valeur);
 
   return (
     <section className="section manager" aria-labelledby="manager-titre">
@@ -92,15 +105,15 @@ export default function PageGerant() {
         <dl className="stats">
           <div>
             <dt>Articles</dt>
-            <dd>{produits.length}</dd>
+            <dd>{stat(produits.length)}</dd>
           </div>
           <div>
             <dt>Disponibles</dt>
-            <dd className="vert">{nbDispo}</dd>
+            <dd className="vert">{stat(nbDispo)}</dd>
           </div>
           <div>
             <dt>En rupture</dt>
-            <dd>{produits.length - nbDispo}</dd>
+            <dd>{stat(produits.length - nbDispo)}</dd>
           </div>
         </dl>
       </div>
@@ -201,7 +214,7 @@ export default function PageGerant() {
             </div>
           )}
 
-          {produits.length === 0 && (
+          {!chargement && !horsLigne && produits.length === 0 && (
             <p className="texte-doux inventaire-vide">
               Le catalogue est vide. Ajoutez un premier article avec le formulaire.
             </p>

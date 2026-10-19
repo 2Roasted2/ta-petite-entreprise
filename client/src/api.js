@@ -3,12 +3,18 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 async function requete(chemin, options = {}) {
-  const res = await fetch(API_URL + chemin, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+  let res;
+  try {
+    res = await fetch(API_URL + chemin, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+  } catch {
+    // fetch échoue seulement si le serveur ne répond pas du tout
+    throw new Error("Impossible de joindre l'API : le serveur Express est-il lancé ?");
+  }
   if (res.status === 204) return null;
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
   return data;
 }

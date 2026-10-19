@@ -31,6 +31,11 @@ L'API tourne sur http://localhost:3000.
 | `PUT /produits/:id`    | modifier  | 200, 400, ou 404                   |
 | `DELETE /produits/:id` | supprimer | 204, ou 404                        |
 
+Les erreurs sont toujours renvoyées en JSON (`{ "error": "..." }`) :
+
+- **400** : nom vide, prix négatif ou > 99 999,99 €, catégorie inconnue, `dispo` qui n'est pas un booléen, PUT sans aucun champ à modifier, JSON mal formé
+- **404** : produit inexistant, id qui n'est pas un nombre (`/produits/abc`), route inconnue
+
 ## 3. Lancer le front
 
 Dans un **autre** terminal :
